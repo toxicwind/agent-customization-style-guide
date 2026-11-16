@@ -27,7 +27,7 @@ This guide governs the agent-customization file family as of October 2026:
 | `.prompt.md` | VS Code prompt files (slash commands), `.github/prompts/` | VS Code docs, agent-customization |
 | `.agent.md` | VS Code custom agents, `.github/agents/` (workspace) and `~/.copilot/agents/` (user, Copilot harness) | VS Code docs, custom-agents |
 | `.instructions.md` | VS Code instructions, `.github/instructions/`, scoped by `applyTo` globs | VS Code docs, custom-instructions |
-| `SKILL.md` | agent skills format | estate grasp-hub convention |
+| `SKILL.md` | agent skills format | Pens grasp-hub convention |
 
 Out of scope: harness behavior itself, model selection, MCP server config.
 
@@ -37,7 +37,7 @@ Out of scope: harness behavior itself, model selection, MCP server config.
 
 **R-101.** An `AGENTS.md` states at the top which file it refines and asserts "refines, never contradicts".
 
-*Why.* Agent READMEs are resolved nearest-first down a directory tree (2,303+ context files indexed by the convention). Without an explicit refinement link, two nested files silently contradict and the agent's behavior becomes undefined. (Provenance: agents.md convention; estate practice 2026-10-16.)
+*Why.* Agent READMEs are resolved nearest-first down a directory tree (2,303+ context files indexed by the convention). Without an explicit refinement link, two nested files silently contradict and the agent's behavior becomes undefined. (Provenance: agents.md convention; Pens practice 2026-10-16.)
 
 Correct:
 ```markdown
@@ -53,11 +53,11 @@ Some rules here, no parent link, maybe contradicting the root.
 
 **R-102.** Keep the root `AGENTS.md` shallow and curated; put domain detail in nested files that own their directory.
 
-*Why.* Context is findable/scoped/pruned, never wrong/missing/stale ("Developer as Curator", ACM 2026). A wall-file drifts; nested refinement keeps each rule near the code it governs. (Provenance: estate-original.)
+*Why.* Context is findable/scoped/pruned, never wrong/missing/stale ("Developer as Curator", ACM 2026). A wall-file drifts; nested refinement keeps each rule near the code it governs. (Provenance: Pens-original.)
 
 **R-103.** `AGENTS.md` never contains secrets, credentials, or machine-specific absolute paths that break on other hosts.
 
-*Why.* AGENTS.md is committed and roams via git (and is a first-class prompt-injection surface read by every agent). A leaked key in AGENTS.md propagates to every clone; a hardcoded `/home/toxic/...` path breaks portability (grasp-hub's zero-`/mnt` invariant). (Provenance: estate-original, grasp-hub invariant.)
+*Why.* AGENTS.md is committed and roams via git (and is a first-class prompt-injection surface read by every agent). A leaked key in AGENTS.md propagates to every clone; a hardcoded `/home/toxic/...` path breaks portability (grasp-hub's zero-`/mnt` invariant). (Provenance: Pens-original, grasp-hub invariant.)
 
 Correct:
 ```markdown
@@ -95,13 +95,13 @@ Write the spec...
 
 **R-203.** A prompt file that orchestrates a phase of a workflow states its input contract and its definition-of-done, and never both specifies and implements in one file.
 
-*Why.* Conflating elicitation and synthesis propagates early misinterpretations (SpecFirst, arXiv 2607.27167). Separate `spec.prompt.md` from `task.prompt.md`; verification gets its own `verifySpec.prompt.md`. (Provenance: estate SDD trio, bash-style-guide/agent-customization-style-guide.)
+*Why.* Conflating elicitation and synthesis propagates early misinterpretations (SpecFirst, arXiv 2607.27167). Separate `spec.prompt.md` from `task.prompt.md`; verification gets its own `verifySpec.prompt.md`. (Provenance: Pens SDD trio, bash-style-guide/agent-customization-style-guide.)
 
 ### R-3xx: .agent.md
 
 **R-301.** Frontmatter is valid YAML: quote any string value containing `: ` (colon+space), including descriptions with "usage: quick, medium, thorough".
 
-*Why.* Unquoted colons are the #1 silent YAML parse failure; VS Code drops the agent with no visible error (observed: an Explore.agent.md with an unquoted description failed to load). Validate with a YAML parser before committing. (Provenance: estate-original, incident 2026-10-16.)
+*Why.* Unquoted colons are the #1 silent YAML parse failure; VS Code drops the agent with no visible error (observed: an Explore.agent.md with an unquoted description failed to load). Validate with a YAML parser before committing. (Provenance: Pens-original, incident 2026-10-16.)
 
 Correct:
 ```yaml
@@ -115,15 +115,15 @@ description: Fast read-only exploration. Specify thoroughness: quick, medium, th
 
 **R-302.** Frontmatter contains no body prose: everything after the closing `---` is the agent prompt; nothing but YAML fields before it.
 
-*Why.* Body sections pasted inside the frontmatter block break YAML parsing and are silently dropped (observed: a "## FFs" section embedded between `tools:` and `handoffs:` corrupted an agent). (Provenance: estate-original, incident 2026-10-16.)
+*Why.* Body sections pasted inside the frontmatter block break YAML parsing and are silently dropped (observed: a "## FFs" section embedded between `tools:` and `handoffs:` corrupted an agent). (Provenance: Pens-original, incident 2026-10-16.)
 
 **R-303.** Do not duplicate the agent's body spec inside its `handoffs:` prompt; reference the file instead.
 
-*Why.* Duplication doubles context cost on every load and guarantees drift -- the handoff copy edits while the body does not. Observed: a 1.6k-word compressed spec in a handoff prompt duplicated the full body spec. (Provenance: estate-original, incident 2026-10-16.)
+*Why.* Duplication doubles context cost on every load and guarantees drift -- the handoff copy edits while the body does not. Observed: a 1.6k-word compressed spec in a handoff prompt duplicated the full body spec. (Provenance: Pens-original, incident 2026-10-16.)
 
 **R-304.** User-level agents live in `~/.copilot/agents/` (Copilot harness). For Settings Sync roaming, place a byte-identical copy in the profile `prompts` folder and treat the prompts copy as sync transport only.
 
-*Why.* `~/.copilot/agents/` is NOT included in Settings Sync (VS Code docs, migrate-customizations). The Prompts sync resource does sync `.agent.md` -- but only from the profile prompts folder. The two locations are read by different harnesses, so byte-identical copies do not create duplicate agents. (Provenance: VS Code docs + src/vs/platform/userDataSync/common/promptsSync/promptsSync.ts; estate finding 2026-10-16.)
+*Why.* `~/.copilot/agents/` is NOT included in Settings Sync (VS Code docs, migrate-customizations). The Prompts sync resource does sync `.agent.md` -- but only from the profile prompts folder. The two locations are read by different harnesses, so byte-identical copies do not create duplicate agents. (Provenance: VS Code docs + src/vs/platform/userDataSync/common/promptsSync/promptsSync.ts; Pens finding 2026-10-16.)
 
 ### R-4xx: .instructions.md
 
@@ -147,15 +147,15 @@ Avoid:
 
 **R-501.** All tracked text files are LF-only and ASCII-only.
 
-*Why.* The main estate host is Arch Linux; CRLF from Windows authoring breaks shebangs (`env: 'bash\r': No such file or directory`) and poisons shell tooling. Observed twice on 2026-10-16. The gate flags CR bytes with the one-liner fix. (Provenance: estate-original.)
+*Why.* The main Pens host is Arch Linux; CRLF from Windows authoring breaks shebangs (`env: 'bash\r': No such file or directory`) and poisons shell tooling. Observed twice on 2026-10-16. The gate flags CR bytes with the one-liner fix. (Provenance: Pens-original.)
 
 **R-502.** Every agent-customization file committed to a repo must pass a machine gate; a file that cannot be validated by tooling must not be load-bearing.
 
-*Why.* Broken frontmatter fails silently at load time. `bin/validate.js` in this repo parses frontmatter, checks ASCII/LF, and verifies the SDD trio exists -- the TASK phase proof command. (Provenance: estate-original; grasp-hub validator pattern.)
+*Why.* Broken frontmatter fails silently at load time. `bin/validate.js` in this repo parses frontmatter, checks ASCII/LF, and verifies the SDD trio exists -- the TASK phase proof command. (Provenance: Pens-original; grasp-hub validator pattern.)
 
 **R-503.** Documentation references sibling repos by their local path (`ranch/<name>`), never by a hardcoded `github.com` URL. Resolve to a URL only at runtime: `git -C <path> remote get-url origin`. Within one repo, use relative links.
 
-*Why.* Hardcoded cross-repo URLs rot on rename/migrate and duplicate what git already knows (each checkout's origin is the single source of truth -- the ranch `.gitmodules` doctrine). Relative links work on GitHub, in VS Code, and in every agent harness; runtime derivation survives repo renames for free. The only acceptable hardcoded URL is a repo referencing itself. (Provenance: estate-original; ranch .gitmodules header comment.)
+*Why.* Hardcoded cross-repo URLs rot on rename/migrate and duplicate what git already knows (each checkout's origin is the single source of truth -- the ranch `.gitmodules` doctrine). Relative links work on GitHub, in VS Code, and in every agent harness; runtime derivation survives repo renames for free. The only acceptable hardcoded URL is a repo referencing itself. (Provenance: Pens-original; ranch .gitmodules header comment.)
 
 ## Gates
 
